@@ -1,0 +1,41 @@
+# BiDe Git Ignore Rules
+
+# Backup files created by BiDe
+*.backup
+*.bak
+*.orig
+
+# BiDe generated files (can be regenerated)
+deobfuscation_targets.txt
+deobfuscation_map.php.backup
+
+# Deobfuscated output files
+*_deobfuscated.php
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Log files
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# Composer (if added later)
+vendor/
+composer.lock
+
+# Local configuration
+config.local.php
+.env

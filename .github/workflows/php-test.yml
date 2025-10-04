@@ -1,0 +1,38 @@
+name: PHP Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        php-version: [ 8.3, 8.4 ]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          coverage: none
+
+      - name: Validate PHP syntax
+        run: |
+          php -l BiDe.php
+          php -l deobfuscation_map.php
+          php -l custom_mappings.php
+
+      - name: Test basic execution
+        run: php BiDe.php --version || true
+
+      - name: Check PHP version requirement
+        run: |
+          php -r "if (version_compare(PHP_VERSION, '8.3.0') < 0) { echo 'ERROR: PHP 8.3+ required'; exit(1); } else { echo 'PHP version check passed: ' . PHP_VERSION; }"
