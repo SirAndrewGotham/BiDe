@@ -47,7 +47,8 @@ readonly class DeobfuscationConfig
         public bool $format_output = true,
         public bool $enable_pattern_learning = true,
         public bool $load_custom_mappings = true
-    ) {
+    )
+    {
     }
 }
 
@@ -59,7 +60,8 @@ final class ObfuscatedVariable
         public VariableType $type,
         public string $source_file = '',
         public string $learned_date = ''
-    ) {
+    )
+    {
     }
 }
 
@@ -68,7 +70,8 @@ final class PatternLearner
     public function __construct(
         private string $codebase_path = '.',
         private array $file_patterns = ['*.php', '*.js', '*.html', '*.txt']
-    ) {
+    )
+    {
     }
 
     public function discover_patterns(): array
@@ -126,9 +129,7 @@ final class PatternLearner
 
         foreach ($files as $file) {
             $content = file_get_contents($file);
-            if ($content === false) {
-                continue;
-            }
+            if ($content === false) continue;
 
             // Find function definitions
             preg_match_all('/function\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/', $content, $matches);
@@ -158,9 +159,7 @@ final class PatternLearner
 
         foreach ($files as $file) {
             $content = file_get_contents($file);
-            if ($content === false) {
-                continue;
-            }
+            if ($content === false) continue;
 
             // Find quoted strings
             preg_match_all('/[\'"]([^\'"]{3,50})[\'"]/', $content, $matches);
@@ -182,9 +181,7 @@ final class PatternLearner
 
         foreach ($files as $file) {
             $content = file_get_contents($file);
-            if ($content === false) {
-                continue;
-            }
+            if ($content === false) continue;
 
             // Find common PHP method patterns
             preg_match_all('/(?:->|::)([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/', $content, $matches);
@@ -243,12 +240,11 @@ final class PatternLearner
 
     private function log(string $message): void
     {
-        echo $message.\PHP_EOL;
+        echo $message . \PHP_EOL;
     }
 }
 
-final class BiDe
-{
+final class BiDe {
     private string $file;
     private string $current_file_path;
 
@@ -275,7 +271,7 @@ final class BiDe
     private function console_log(string $str): void
     {
         $this->console_output .= $str.\PHP_EOL;
-        echo $str.\PHP_EOL;
+        echo $str . \PHP_EOL;
     }
 
     private function read_input(string $prompt): string
@@ -300,7 +296,7 @@ final class BiDe
         // Ask user for processing mode
         $mode = $this->select_processing_mode();
 
-        $obfuscated_files = match ($mode) {
+        $obfuscated_files = match($mode) {
             DeobfuscationMode::USE_EXISTING_LIST => $this->load_files_from_list(),
             DeobfuscationMode::SCAN_NEW => $this->find_obfuscated_files_with_grep()
         };
@@ -350,11 +346,11 @@ final class BiDe
     {
         $this->console_log("\nChoose processing mode:");
         $this->console_log("1. Scan for new obfuscated files");
-        $this->console_log("2. Use existing targets list (".$this->config->targets_file.")");
+        $this->console_log("2. Use existing targets list (".$this->config->targets_file . ")");
 
         $choice = $this->read_input("Enter your choice (1 or 2): ");
 
-        return match ($choice) {
+        return match($choice) {
             '2' => DeobfuscationMode::USE_EXISTING_LIST,
             default => DeobfuscationMode::SCAN_NEW
         };
@@ -457,7 +453,7 @@ final class BiDe
             if (!isset($this->knownVariables[$potential_obfuscated])) {
                 $this->knownVariables[$potential_obfuscated] = new ObfuscatedVariable(
                     $potential_obfuscated,
-                    '$'.$variable,
+                    '$'. $variable,
                     VariableType::VARIABLE_REF
                 );
                 $new_learnings++;
@@ -506,16 +502,16 @@ final class BiDe
         $content .= "        'version' => '2.0',\n";
         $content .= "        'created' => '".date('Y-m-d H:i:s')."',\n";
         $content .= "        'records' => ".count($this->knownVariables).",\n";
-        $content .= "        'checksum' => '".md5(serialize($mappings_array))."',\n";
+        $content .= "        'checksum' => '".md5(serialize($mappings_array)) . "',\n";
         $content .= "        'generator' => 'BiDe v1.0',\n";
-        $content .= "        'source_file' => '".basename(__FILE__)."'\n";
+        $content .= "        'source_file' => '".basename(__FILE__) . "'\n";
         $content .= "    ],\n";
         $content .= "    'mappings' => [\n";
 
         foreach ($mappings_array as $var => $value) {
-            $content .= match (true) {
+            $content .= match(true) {
                 str_starts_with($value, '$') => "        '{$var}' => '{$value}',\n",
-                default => "        '{$var}' => '".addslashes($value)."',\n"
+                default => "        '{$var}' => '".addslashes($value) . "',\n"
             };
         }
 
@@ -567,7 +563,7 @@ final class BiDe
                         $file_size = filesize($file_path);
                         if ($file_size <= ($this->config->max_file_size_mb * 1024 * 1024)) {
                             $obfuscated_files[] = $file_path;
-                            $this->console_log("  ✅ ".basename($file_path)." (".$this->format_size($file_size).")");
+                            $this->console_log("  ✅ ".basename($file_path)." (".$this->format_size($file_size) . ")");
                         } else {
                             $this->console_log("  ⚠️  ".basename($file_path)." (skipped - exceeds size limit)");
                         }
@@ -593,22 +589,22 @@ final class BiDe
     private function save_targets_list(array $files): bool
     {
         $content = "BiDe Deobfuscation Targets - ".date('Y-m-d H:i:s')."\n";
-        $content .= "Total files: ".count($files)."\n";
+        $content .= "Total files: ".count($files) . "\n";
         $content .= "Generated by: BiDe PHP Deobfuscator v1.0\n";
         $content .= "PHP Version: ".\PHP_VERSION."\n";
-        $content .= "Configuration: ".$this->get_config_summary()."\n";
+        $content .= "Configuration: ".$this->get_config_summary() . "\n";
         $content .= "Note: Deobfuscator script was automatically excluded\n";
         $content .= "Output files: [filename]_deobfuscated.php\n";
-        $content .= str_repeat("=", 80)."\n\n";
+        $content .= str_repeat("=", 80) . "\n\n";
 
         foreach ($files as $index => $file_path) {
             $file_size = file_exists($file_path) ? filesize($file_path) : 0;
-            $content .= ($index + 1).". ".$file_path." (".$this->format_size($file_size).")\n";
+            $content .= ($index + 1).". ".$file_path." (".$this->format_size($file_size) . ")\n";
         }
 
-        $content .= "\n".str_repeat("=", 80)."\n";
+        $content .= "\n".str_repeat("=", 80) . "\n";
         $content .= "SUMMARY:\n";
-        $content .= "- Files found: ".count($files)."\n";
+        $content .= "- Files found: ".count($files) . "\n";
         $content .= "- Deobfuscated files: [filename]_deobfuscated.php\n";
         $content .= "- Mappings file: deobfuscation_map.php\n";
         $content .= "- Custom mappings: custom_mappings.php\n";
@@ -642,7 +638,7 @@ final class BiDe
         // Check file size
         $file_size = filesize($file_path);
         if ($file_size > ($this->config->max_file_size_mb * 1024 * 1024)) {
-            $this->console_log("❌ ERROR: File too large (".$this->format_size($file_size).")");
+            $this->console_log("❌ ERROR: File too large (".$this->format_size($file_size) . ")");
             $this->skipped_files++;
             return;
         }
@@ -728,12 +724,12 @@ final class BiDe
             }
 
             // Handle variable usage replacement - only match complete variable names
-            $usage_pattern = '/\\$'.preg_quote($variable->obfuscated_name, '/').'\b/';
+            $usage_pattern = '/\\$'.preg_quote($variable->obfuscated_name, '/') . '\b/';
 
             // Determine replacement value based on type
             $replacement = match ($variable->type) {
                 VariableType::VARIABLE_REF => $variable->clean_value,
-                VariableType::STRING, VariableType::SPECIAL => "'".addslashes($variable->clean_value)."'"
+                VariableType::STRING, VariableType::SPECIAL => "'".addslashes($variable->clean_value) . "'"
             };
 
             $before_count = substr_count($this->file, '$'.$variable->obfuscated_name);
@@ -766,7 +762,7 @@ final class BiDe
         $this->console_log("🏷️  Output naming: [filename]_deobfuscated.php");
         $this->console_log("⚡ PHP Version: ".\PHP_VERSION);
 
-        match (true) {
+        match(true) {
             $this->processed_files > 0 => $this->console_log("\n🎉 Deobfuscation completed successfully!"),
             default => $this->console_log("\nℹ️  No files were processed.")
         };
@@ -779,7 +775,7 @@ final class BiDe
         return match (true) {
             $bytes >= 1_048_576 => round($bytes / 1_048_576, 2).' MB',
             $bytes >= 1024 => round($bytes / 1024, 2).' KB',
-            default => $bytes.' bytes'
+            default => $bytes . ' bytes'
         };
     }
 
@@ -798,7 +794,7 @@ final class BiDe
         if (!empty($matches)) {
             $this->console_log("  Found ".count($matches)." global array(s)");
             foreach ($matches as $match) {
-                $this->console_log("  Executing global array: ".substr($match[1], 0, 50)."...");
+                $this->console_log("  Executing global array: ".substr($match[1], 0, 50) . "...");
                 @eval($match[1]);
 
                 // Store variable name for potential learning
@@ -839,7 +835,7 @@ final class BiDe
         if (isset($GLOBALS[$var_name]) && is_array($GLOBALS[$var_name])) {
             foreach ($GLOBALS[$var_name] as $index => $value) {
                 if (is_string($value) && strlen($value) > 1) {
-                    $obfuscated_var = $var_name.'_'.$index;
+                    $obfuscated_var = $var_name.'_' . $index;
                     if (!isset($this->knownVariables[$obfuscated_var])) {
                         $this->knownVariables[$obfuscated_var] = new ObfuscatedVariable(
                             $obfuscated_var,
@@ -929,7 +925,7 @@ final class BiDe
     {
         foreach ($this->globalFunctions as $value) {
             $this->file = preg_replace_callback('/'.$value.'\((\d+)\)/', function ($matches) use ($value) {
-                return "'".addslashes($value($matches[1]))."'";
+                return "'".addslashes($value($matches[1])) . "'";
             }, $this->file);
         }
     }
@@ -945,7 +941,7 @@ final class BiDe
 
     private function prepare_func(): void
     {
-        $this->file = preg_replace_callback('/(min|round|strtoupper|strrev|base64_decode)\([^\(\)]+\)/',
+        $this->file = preg_replace_callback('/(min|round|strtoupper|strrev|base64_decode|set_time_limit)\([^\(\)]+\)/',
             function ($matches) {
                 $result = @eval("return ".$matches[0].";");
 
@@ -960,7 +956,7 @@ final class BiDe
     private function prepare_compute(): void
     {
         $this->file = preg_replace_callback('/\(([0-9-+*\/\s]{2,}?)\)/', function ($matches) {
-            return @eval("return ".$matches[1].";");
+            return @eval("return ".$matches[1] . ";");
         }, $this->file);
     }
 
@@ -978,6 +974,9 @@ final class BiDe
         $this->file = preg_replace('/{\s*(\S)/', "{\n$1", $this->file);
         $this->file = preg_replace('/(\S)\s*}/', "$1\n}", $this->file);
         $this->file = preg_replace('/}\s*(\S)/', "}\n$1", $this->file);
+
+        // Ensure spaces around string concatenations like 0 . ' Mb'
+        $this->file = preg_replace('/(?<=\d)\s*\.\s*(?=\'[^']+\')/', ' . ', $this->file);
 
         // Special handling for else and elseif
         $this->file = preg_replace('/}\s*(else\s*(if\s*\(|{)|elseif\s*\()/', "}\n$1", $this->file);
@@ -1033,8 +1032,7 @@ final class BiDe
             $formatted_lines[] = str_repeat($tab, $current_indent).$trimmed_line;
 
             // Increase indent after opening brackets
-            if (str_ends_with($trimmed_line, '{') || str_ends_with($trimmed_line, '(') || str_ends_with($trimmed_line,
-                    '[')) {
+            if (str_ends_with($trimmed_line, '{') || str_ends_with($trimmed_line, '(') || str_ends_with($trimmed_line, '[')) {
                 $indent_level++;
             }
 
@@ -1045,8 +1043,7 @@ final class BiDe
             }
 
             // Decrease indent after break in case
-            if ((str_starts_with($trimmed_line, 'break') || str_starts_with($trimmed_line,
-                        'continue')) && $indent_level > 0) {
+            if ((str_starts_with($trimmed_line, 'break') || str_starts_with($trimmed_line, 'continue')) && $indent_level > 0) {
                 $indent_level--;
             }
         }
